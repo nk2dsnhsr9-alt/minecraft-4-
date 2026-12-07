@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Квест по мирам Майнкрафт · 2 класс</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Rubik', sans-serif; background-color: #0f172a; color: #f8fafc; user-select: none; }
+    .font-pixel { font-family: 'Press Start 2P', cursive; line-height: 1.5; }
+    .mc-btn { box-shadow: inset -4px -4px 0px 0px rgba(0,0,0,0.4), inset 4px 4px 0px 0px rgba(255,255,255,0.3); transition: all 0.1s ease-in-out; }
+    .mc-btn:active { box-shadow: inset 4px 4px 0px 0px rgba(0,0,0,0.4); transform: translateY(2px); }
+    .mc-card { border: 4px solid rgba(255, 255, 255, 0.15); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5); }
+    .media-dropzone { border: 3px dashed rgba(255, 255, 255, 0.35); transition: all 0.2s ease; }
+    .media-dropzone:hover { border-color: #4ade80; background-color: rgba(74, 222, 128, 0.08); }
+    .slide-anim { animation: fadeIn 0.35s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .pulse-glow { animation: pulseGlow 1.8s infinite; }
+    @keyframes pulseGlow { 0%,100% { filter: drop-shadow(0 0 4px #f0abfc); } 50% { filter: drop-shadow(0 0 16px #f0abfc); } }
+    .correct-flash { animation: correctFlash 0.6s ease; }
+    @keyframes correctFlash { 0% { background-color: #166534; } 100% { background-color: transparent; } }
+    .wrong-flash { animation: wrongFlash 0.6s ease; }
+    @keyframes wrongFlash { 0% { background-color: #991b1b; } 100% { background-color: transparent; } }
+    .dragon-health-bar { transition: width 0.5s ease; }
+    .chopped { animation: chopAnim 0.6s ease forwards; }
+    @keyframes chopAnim { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.8) rotate(10deg); opacity: 0.5; } 100% { transform: scale(0); opacity: 0; height: 0; padding: 0; margin: 0; border: 0; } }
+    .certificate-border { border: 8px solid #b8860b; box-shadow: 0 0 0 6px #f7e05e, 10px 10px 0 #6b4f1a; }
+    .editable { background: rgba(255,255,255,0.9); border: 2px dashed #b8860b; border-radius: 4px; padding: 2px 8px; min-width: 80px; display: inline-block; cursor: text; transition: all 0.2s; }
+    .editable:focus { outline: none; border-color: #166534; background: #fff; box-shadow: 0 0 0 3px rgba(22,101,52,0.2); }
+    .editable:empty:before { content: 'впишите...'; color: #999; font-style: italic; }
+    .sort-card { transition: all 0.2s ease; }
+    .sort-card.placed { opacity: 0.5; cursor: default; }
+    .category-zone { min-height: 120px; transition: all 0.2s ease; }
+    /* Видео без рамок, вписано в контейнер */
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      background: #000;
+    }
+    .video-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    /* Музыкальное окно — квадратное и маленькое, без рамки */
+    .audio-square-wrap {
+      width: 200px;
+      height: 200px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      background: #000;
+    }
+    .audio-square-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    /* Фон для слайдов 5-7 */
+    .bg-tree-bg {
+      background-image: url('https://sun9-53.vkuserphoto.ru/s/v1/ig2/JbnEqzCHtbKWaaVeYDOdOwvjDN44EQVWYDMB07veN5PFuckxRjLkJ_-V9jMRDxdNvoVVGzNZmYr9xZx30Xm5GQnd.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1080x1080,1280x1280,1440x1440,2048x2048&from=bu&cs=1280x0');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      position: relative;
+    }
+    .bg-tree-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      z-index: 0;
+      border-radius: 1.5rem;
+    }
+    .bg-tree-bg > * { position: relative; z-index: 1; }
+    /* Фон для физминутки */
+    .bg-fizminutka {
+      background-image: url('https://sun9-77.vkuserphoto.ru/s/v1/ig2/o82PrPIjxpWgvdRYpj49YzKRYGyKfqRnWIcIh8NH1d9uUjT1Xuh1LqElAl2euN33zAzi6TZBBAzrbDugUEDfDWbi.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&u=tTSK6w3vsA6zeXTfGjeCFNVSfNnc0806W-Xni-uYzuo&cs=1280x0');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      position: relative;
+    }
+    .bg-fizminutka::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      z-index: 0;
+      border-radius: 1.5rem;
+    }
+    .bg-fizminutka > * { position: relative; z-index: 1; }
+    .steve-small { width: 48px; height: 48px; object-fit: contain; border-radius: 50%; background: #1e293b; border: 2px solid #38bdf8; flex-shrink: 0; }
+    /* Кнопки памяти — картинки на всю кнопку, крупные */
+    .memory-btn { 
+      width: 100%; 
+      aspect-ratio: 1 / 1; 
+      padding: 0; 
+      overflow: hidden; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+    }
+    .memory-btn img { 
+      width: 100%; 
+      height: 100%; 
+      object-fit: cover; 
+      display: block;
+    }
+    /* Карточки физминутки — картинка полностью вписывается в блок сверху */
+    .exercise-card { overflow: hidden; }
+    .exercise-card .ex-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: 0.75rem 0.75rem 0 0;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .exercise-card .ex-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    /* Иконка дракона */
+    .dragon-icon {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 0.75rem;
+      display: block;
+    }
+    /* Большая зона показа последовательности */
+    .memory-display-big {
+      min-height: 180px;
+      padding: 16px;
+      gap: 16px;
+    }
+    .memory-display-big img {
+      width: 120px !important;
+      height: 120px !important;
+      object-fit: contain;
+    }
+    @media (min-width: 768px) {
+      .memory-display-big {
+        min-height: 220px;
+        gap: 24px;
+      }
+      .memory-display-big img {
+        width: 160px !important;
+        height: 160px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ (убраны надписи) -->
+  <header class="bg-slate-900/90 border-b border-slate-800 px-4 py-3 sticky top-0 z-50 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-emerald-600 flex items-center justify-center shadow-lg">
+          <i class="fa-solid fa-cube text-white text-xl"></i>
+        </div>
+        <div>
+          <p id="world-indicator" class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Вступление</p>
+        </div>
+      </div>
+      <div class="flex-1 max-w-md mx-4 hidden md:block">
+        <div class="flex justify-between text-xs text-slate-400 mb-1">
+          <span>Прогресс приключения</span>
+          <span id="slide-counter">Слайд 1</span>
+        </div>
+        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-green-400 rounded-full transition-all duration-300" style="width: 4%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
+  <main class="flex-grow flex items-center justify-center p-4 md:p-8">
+    <div class="w-full max-w-6xl">
+
+      <!-- ================= СЛАЙД 1: ТИТУЛЬНЫЙ ================= -->
+      <section class="slide slide-anim" data-world="Начало истории">
+        <div class="mc-card bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 rounded-3xl p-8 md:p-14 text-center relative overflow-hidden">
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-sm font-bold mb-6">
+            <i class="fa-solid fa-compass"></i> ОБРАЗОВАТЕЛЬНОЕ ПРИКЛЮЧЕНИЕ
+          </div>
+          <h2 class="font-pixel text-2xl md:text-4xl text-white mb-6 leading-snug">
+            БОЛЬШОЕ ПУТЕШЕСТВИЕ<br><span class="text-emerald-400">ПО МИРАМ МАЙНКРАФТ</span>
+          </h2>
+          <p class="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto mb-8">
+            Квест для обучающихся 2 класса. В ходе путешествия участники выполняют познавательные и игровые задания, учатся работать в команде и принимать верные решения.
+          </p>
+          <div class="max-w-2xl mx-auto mb-8">
+            <div class="rounded-2xl overflow-hidden bg-slate-950/60 flex items-center justify-center">
+              <img src="https://sun9-56.vkuserphoto.ru/s/v1/ig2/3350_h2k6a1yQCPmuhjxdIieRHZ6kkZgbRL2a_AFLhsTvbJc4HredWIpabITh05TfKO_ypVMx9tvsYKgSkSvtVvl.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&u=DCGtc5f4D13VASPJSAMqr8ltMQGUuD8pxYcoM6Wkrq4&cs=1280x0" alt="Титульная картинка" class="w-full h-auto object-cover rounded-2xl">
+            </div>
+          </div>
+          <div class="mt-2">
+            <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+              <span>Начать приключение</span>
+              <i class="fa-solid fa-play"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 2: СЮЖЕТ - ПОРТАЛ ОТКРЫТ ================= -->
+      <section class="slide slide-anim hidden" data-world="Сюжет: Завязка">
+        <div class="mc-card bg-slate-900 rounded-3xl p-6 md:p-10 grid md:grid-cols-2 gap-8 items-center">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-purple-400 bg-purple-950/60 px-3 py-1 rounded-md border border-purple-700/50">Глава 1. Таинственный портал</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white mt-4 mb-4">Как вы попали в игру?</h2>
+            <p class="text-slate-300 text-lg mb-4 leading-relaxed">
+              В обычный школьный день перед вами неожиданно появился древний фиолетовый портал. Сильный вихрь перенёс всю команду в кубическую вселенную.
+            </p>
+            <p class="text-slate-300 text-lg mb-6 leading-relaxed">
+              Чтобы вернуться домой, участникам предстоит пройти через три мира и восстановить нарушенную гармонию.
+            </p>
+          </div>
+          <div class="video-wrap">
+            <iframe src="https://vk.ru/video_ext.php?oid=200006545199&id=456239017&hash=338f369bb35aa449"
+                    allowfullscreen="1"
+                    allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 3: ОБРАЩЕНИЕ СТИВА ================= -->
+      <section class="slide slide-anim hidden" data-world="Вне сюжета: Проводник">
+        <div class="mc-card bg-gradient-to-r from-sky-950 via-slate-900 to-emerald-950 rounded-3xl p-6 md:p-10 grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-5 rounded-2xl overflow-hidden bg-slate-950/60 flex items-center justify-center">
+            <img src="https://sun9-72.vkuserphoto.ru/s/v1/ig2/TXeAwaKQe0eHys1U60ZKPK6_qSF7qdpq88gNuxNL8urkZKOSns0kSf-QTLTDxhP8jkIxpzDSl7BqrZh0Wfc7Sw5L.jpg?quality=95&as=32x40,48x60,72x89,108x134,160x199,240x298,360x447,480x596,540x670,640x794,720x894,1080x1341,1280x1589,1440x1788,1856x2304&from=bu&cs=1280x0" alt="Стив" class="w-full h-full object-contain rounded-xl">
+          </div>
+          <div class="md:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 bg-sky-500/20 border border-sky-400/40 text-sky-300 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
+              <i class="fa-solid fa-comment-dots"></i> Обращение Стива
+            </div>
+            <blockquote class="bg-slate-800/90 border-l-4 border-sky-400 p-6 rounded-2xl text-xl md:text-2xl font-semibold text-slate-100 italic shadow-inner">
+              «Здравствуйте, ребята! Я Стив. Впереди вас ждёт Верхний мир. Покажите, что вы добрые, вежливые и дружные».
+            </blockquote>
+            <p class="text-slate-300 text-base">
+              Стив не проходит испытания вместе с вами, но его напутствия помогают команде на всём пути и приводят к возвращению домой в финале.
+            </p>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 4: СЮЖЕТ - ВЕРХНИЙ МИР ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 1: Верхний мир">
+        <div class="mc-card bg-gradient-to-br from-green-950 via-emerald-900 to-slate-900 rounded-3xl p-6 md:p-10 grid md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-4">
+            <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full uppercase">Измерение 1 • Верхний мир</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white">Заколдованный лес и Дерево Мудрости</h2>
+            <p class="text-emerald-100 text-lg leading-relaxed">
+              Вы оказались на солнечной поляне Верхнего мира. Вокруг шумят берёзы и дубы, но тропинка вперёд перекрыта корнями огромного Дерева Мудрости.
+            </p>
+            <p class="text-emerald-200/90 text-base leading-relaxed">
+              На ветвях дерева перемешались полезные и вредные советы о том, как вести себя с гаджетами и в школе. Пока вредные советы не убраны, путь дальше закрыт.
+            </p>
+          </div>
+          <div class="rounded-2xl overflow-hidden bg-slate-950/50 flex items-center justify-center">
+            <img src="https://sun9-48.vkuserphoto.ru/s/v1/ig2/cO2ZiOvuBSFb2Gqqx7J-aqsRTX5NMrObHrvJUKebCBQix2LC_iG604VJVGhNPtwggBqGl7CQZunvp1WKfK6yZERs.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1280x956,1440x1075,2400x1792&from=bu&cs=1280x0" alt="Верхний мир" class="w-full h-full object-cover rounded-xl">
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 5: ЗАДАНИЕ 1 — СОВЕТЫ (1/3) ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 1: Дерево Мудрости">
+        <div class="mc-card bg-tree-bg rounded-3xl p-6 md:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase text-emerald-400">Задание 1 • Группа советов 1 из 3</span>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-white">Уберите вредные советы</h2>
+            </div>
+            <div class="bg-emerald-950 border border-emerald-700 px-4 py-2 rounded-xl text-sm font-bold text-emerald-200">
+              Убрано вредных: <span class="tree-score">0 / 9</span>
+            </div>
+          </div>
+
+          <div class="bg-emerald-950/70 border-2 border-emerald-600/40 rounded-2xl p-6 md:p-8">
+            <p class="text-xs font-bold uppercase text-emerald-300 mb-3"><i class="fa-solid fa-tree mr-1"></i> Нажимайте на вредные советы, чтобы убрать их.</p>
+            <p class="text-white text-lg mb-6">Среди полезных советов спрятаны вредные. Найдите и уберите их.</p>
+
+            <div class="grid sm:grid-cols-3 gap-3" id="tree-cards-1">
+              <div onclick="chopTree(this, true, 1)" class="tree-card cursor-pointer bg-slate-800 hover:bg-slate-750 border-2 border-slate-700 rounded-xl p-4 transition flex items-start gap-3">
+                <span class="text-2xl">🎮</span>
+                <span class="text-white font-semibold">Играть без перерыва весь день</span>
+              </div>
+              <div onclick="chopTree(this, false, 1)" class="tree-card cursor-pointer bg-slate-800 hover:bg-slate-750 border-2 border-slate-700 rounded-xl p-4 transition flex items-start gap-3">
+                <span class="text-2xl">📵</span>
+                <span class="text-white font-semibold">Делать перерывы в играх и гулять на улице</span>
+              </div>
+              <div onclick="chopTree(this, false, 1)" class="tree-card cursor-pointer bg-slate-800 hover:bg-slate-750 border-2 border-slate-700 rounded-xl p-4 transition flex items-start gap-3">
+                <span class="text-2xl">📚</span>
+                <span class="text-white font-semibold">Убирать телефон в рюкзак на уроке</span>
+              </div>
+            </div>
+
+            <div id="tree-feedback-1" class="mt-5 text-center font-bold text-lg min-h-[2rem]"></div>
+          </div>
+
+          <div class="mt-6 bg-sky-950/70 border-2 border-sky-500/40 rounded-2xl p-4 flex items-start gap-3">
+            <img src="https://psv4.vkuserphoto.ru/s/v1/d2/uY3NVGk73ftq8a0bBu0We8LbjYQeHkpiO7Tb7lPM2cO6lducfYeW0qJyrh6IEdd3MkbY3H5exNYRjR4emHXFrH_dkT-uQW4Qkw22tRft16PNsjKGtl__EJPRDnrtR7kHSKC48YenkOGR/image_stiv.png" alt="Стив" class="steve-small">
+            <div>
+              <p class="text-xs font-bold uppercase text-sky-300 mb-1"><i class="fa-solid fa-comment-dots mr-1"></i> Совет от Стива</p>
+              <p class="text-slate-200 text-sm italic">«Будьте внимательны: вредные советы часто похожи на полезные. Читайте и убирайте только вредное».</p>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 6: ЗАДАНИЕ 1 — СОВЕТЫ (2/3) ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 1: Дерево Мудрости">
+        <div class="mc-card bg-tree-bg rounded-3xl p-6 md:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase text-emerald-400">Задание 1 • Группа советов 2 из 3</span>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-white">Уберите вредные советы</h2>
+            </div>
+            <div class="bg-emerald-950 border border-emerald-700 px-4 py-2 rounded-xl text-sm font-bold text-emerald-200">
+              Убрано вредных: <span class="tree-score">0 / 9</span>
+            </div>
+          </div>
+
+          <div class="bg-emerald-950/70 border-2 border-emerald-600/40 rounded-2xl p-6 md:p-8">
+            <p class="text-xs font-bold uppercase text-emerald-300 mb-3"><i class="fa-solid fa-tree mr-1"></i> Нажимайте на вредные советы, чтобы убрать их.</p>
+            <p class="text-white text-lg mb-6">Среди полезных советов спрятаны вредные. Найдите и уберите их.</p>
+
+            <div class="grid sm:grid-cols-3 gap-3" id="tree-cards-2">
+              <div onclick="chopTree(this, true, 2)" class="tree-card cursor-pointer bg-slate-800 hover:bg-slate-750 border-2 border-slate-700 rounded-xl p-4 transition flex items-start gap-3">
+                <span class="text-2xl">📢</span>
+                <span class="text-white font-semibold">Громко играть и мешать одноклассникам</span>
+              </div>
+              <div onclick="chopTree(this, true, 2)" class="tree-card cursor-pointer bg-slate-800 hover:bg-slate-750 border-2 border-slate-700 rounded-xl p-4 transition flex items-start gap-3">
+                <span class="text-2xl">😠</span>
+                <span class="text-white font-semibold">Играть до утра — в школе посплю</span>
+              </div>
+              <div onclick="chopTree(this, false, 2)" class="tree-card cursor-pointer bg-slate-800 hover:bg-slate-750 border-2 border-slate-700 rounded-xl p-4 transition flex items-start gap-3">
+                <span class="text-2xl">🤝</span>
+                <span class="text-white font-semibold">Отложить телефон и пойти гулять с другом</span>
+              </div>
+            </div>
+
+            <div id="tree-feedback-2" class="mt-5 text-center font-bold text-lg min-h-[2rem]"></div>
+          </div>
+
+          <div class="mt-6 bg-sky-950/70 border-2 border-sky-500/40 rounded-2xl p-4 flex items-start gap-3">
+            <img src="https://psv4.vkuserphoto.ru/s/v1/d2/uY3NVGk73ftq8a0bBu0We8LbjYQeHkpiO7Tb7lPM2cO6lducfYeW0qJyrh6IEdd3MkbY3H5exNYRjR4emHXFrH_dkT-uQW4Qkw22tRft16PNsjKGtl__EJPRDnrtR7kHSKC48YenkOGR/image_stiv.png" alt="Стив" class="steve-small">
+            <div>
+              <p class="text-xs font-bold uppercase text-sky-300 mb-1"><i class="fa-solid fa-comment-dots mr-1"></i> Совет от Стива</p>
+              <p class="text-slate-200 text-sm italic">«В этой группе два вредных совета. Полезный совет убирать нельзя».</p>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 7: ЗАДАНИЕ 1 — СОВЕТЫ (3/3) ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 1: Дерево Мудрости">
+        <div class="mc-card bg-tree-bg rounded-3xl p-6 md:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase text-emerald-400">Задание 1 • Группа советов 3 из 3</span>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-white">Уберите вредные советы</h2>
+            </div>
+            <div class="bg-emerald-950 border border-emerald-700 px-4 py-2 rounded-xl text-sm font-bold text-emerald-200">
+              Убрано вредных: <span class="tree-score">0 / 9</span>
+            </div>
+          </div>
+
+          <div class="bg-emerald-950/70 border-2 border-emerald-600/40 rounded-2xl p-6 md:p-8">
+            <p class="text-xs font-bold uppercase text-emerald-300 mb-3"><i class="fa-solid fa-tree mr-1"></i> Нажимайте на вредные советы, чтобы убрать их.</p>
+            <p class="text-white text-lg mb-6">Среди полезных советов спрятаны вредные. Найдите и уберите их.</p>
+
+            <div class="grid sm:grid-cols-3 gap-3" id="tree-cards-3">
+              <div onclick="chopTree(this, false, 3)" class="tree-card cursor-pointer bg-slate-800 hover:bg-slate-750 border-2 border-slate-700 rounded-xl p-4 transition flex items-start gap-3">
+                <span class="text-2xl">😊</span>
+                <span class="text-white font-semibold">Выключить игру вовремя и лечь спать</span>
+              </div>
+              <div onclick="chopTree(this, true, 3)" class="tree-card cursor-pointer bg-slate-800 hover:bg-slate-750 border-2 border-slate-700 rounded-xl p-4 transition flex items-start gap-3">
+                <span class="text-2xl">📵</span>
+                <span class="text-white font-semibold">Сказать другу: «Не мешай, я играю!»</span>
+              </div>
+              <div onclick="chopTree(this, false, 3)" class="tree-card cursor-pointer bg-slate-800 hover:bg-slate-750 border-2 border-slate-700 rounded-xl p-4 transition flex items-start gap-3">
+                <span class="text-2xl">🙏</span>
+                <span class="text-white font-semibold">Говорить «спасибо» и «пожалуйста»</span>
+              </div>
+            </div>
+
+            <div id="tree-feedback-3" class="mt-5 text-center font-bold text-lg min-h-[2rem]"></div>
+          </div>
+
+          <div class="mt-6 bg-sky-950/70 border-2 border-sky-500/40 rounded-2xl p-4 flex items-start gap-3">
+            <img src="https://psv4.vkuserphoto.ru/s/v1/d2/uY3NVGk73ftq8a0bBu0We8LbjYQeHkpiO7Tb7lPM2cO6lducfYeW0qJyrh6IEdd3MkbY3H5exNYRjR4emHXFrH_dkT-uQW4Qkw22tRft16PNsjKGtl__EJPRDnrtR7kHSKC48YenkOGR/image_stiv.png" alt="Стив" class="steve-small">
+            <div>
+              <p class="text-xs font-bold uppercase text-sky-300 mb-1"><i class="fa-solid fa-comment-dots mr-1"></i> Совет от Стива</p>
+              <p class="text-slate-200 text-sm italic">«Последняя группа. Здесь один вредный совет. Уберите его, и Дерево Мудрости откроет путь».</p>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 8: ИГРА «ЗАПОМНИ И ПОВТОРИ» ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 1: Игра «Запомни и повтори»">
+        <div class="mc-card bg-gradient-to-br from-amber-950 via-orange-950 to-slate-950 rounded-3xl p-6 md:p-10">
+          <div class="text-center mb-6">
+            <span class="bg-orange-500/20 border border-orange-400/40 text-orange-300 text-xs font-bold px-3 py-1 rounded-full uppercase">Награда за испытание</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white mt-2">Дерево Мудрости дарит огниво!</h2>
+            <p class="text-orange-100 text-lg mt-2">Игра «Запомни и повтори». Посмотрите на последовательность картинок, запомните её и повторите в том же порядке.</p>
+          </div>
+
+          <div class="max-w-3xl mx-auto">
+            <div class="bg-slate-900/80 border-2 border-orange-600/50 rounded-2xl p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h3 class="text-xl font-bold text-orange-300"><i class="fa-solid fa-brain mr-2"></i>Игра «Запомни и повтори»</h3>
+                <div class="text-sm font-bold text-orange-200 bg-slate-800 border border-orange-700/50 px-3 py-1.5 rounded-lg">
+                  Раунд: <span id="memory-round">1 / 4</span>
+                </div>
+              </div>
+              <p class="text-sm text-orange-200 mb-4">Сначала последовательность показывается на несколько секунд. Затем она скрывается — нажмите картинки в том же порядке.</p>
+
+              <div class="bg-slate-950 border-2 border-orange-700/50 rounded-xl p-4 mb-4 flex items-center justify-center flex-wrap memory-display-big" id="memory-display">
+                <span class="text-slate-500 text-sm">Нажмите «Начать раунд»</span>
+              </div>
+
+              <div id="memory-buttons" class="grid grid-cols-4 gap-3 md:gap-4 max-w-2xl mx-auto mb-4">
+              </div>
+
+              <div class="flex flex-wrap gap-2 justify-center">
+                <button onclick="startMemoryRound()" id="memory-start-btn" class="mc-btn bg-orange-600 hover:bg-orange-500 text-white text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-2">
+                  <i class="fa-solid fa-play"></i> Начать раунд
+                </button>
+                <button onclick="resetMemoryGame()" class="mc-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm px-3 py-2 rounded-lg flex items-center gap-1">
+                  <i class="fa-solid fa-rotate-right"></i> Начать заново
+                </button>
+              </div>
+
+              <div id="memory-status" class="text-sm text-orange-300 font-semibold text-center mt-4 min-h-[1.5rem]">Нажмите «Начать раунд», чтобы увидеть последовательность.</div>
+            </div>
+
+            <div id="artifact-reward" class="mt-4 bg-emerald-950/80 border-2 border-emerald-500/40 rounded-xl p-4 flex items-center gap-3 hidden">
+              <i class="fa-solid fa-fire text-2xl text-orange-400"></i>
+              <span class="text-emerald-200 font-semibold">Получен артефакт: <strong>Огниво</strong> — ключ к порталу в Нижний мир.</span>
+            </div>
+          </div>
+
+          <div class="mt-6 bg-sky-950/60 border-2 border-sky-500/40 rounded-2xl p-4 flex items-start gap-3">
+            <img src="https://psv4.vkuserphoto.ru/s/v1/d2/uY3NVGk73ftq8a0bBu0We8LbjYQeHkpiO7Tb7lPM2cO6lducfYeW0qJyrh6IEdd3MkbY3H5exNYRjR4emHXFrH_dkT-uQW4Qkw22tRft16PNsjKGtl__EJPRDnrtR7kHSKC48YenkOGR/image_stiv.png" alt="Стив" class="steve-small">
+            <div>
+              <p class="text-xs font-bold uppercase text-sky-300 mb-1"><i class="fa-solid fa-comment-dots mr-1"></i> Совет от Стива</p>
+              <p class="text-slate-200 text-sm italic">«Смотрите внимательно и запоминайте порядок картинок. Чем дальше, тем длиннее последовательность».</p>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 9: СЮЖЕТ — ПЕРЕХОД В НЕЗЕР (ВИДЕО) ================= -->
+      <section class="slide slide-anim hidden" data-world="Сюжет: Переход в Незер">
+        <div class="mc-card bg-gradient-to-br from-amber-950 via-red-950 to-slate-950 rounded-3xl p-6 md:p-10">
+          <div class="text-center mb-6">
+            <span class="bg-orange-500/20 border border-orange-400/40 text-orange-300 text-xs font-bold px-3 py-1 rounded-full uppercase">Сюжетный поворот</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white mt-2">Путь в огненный Нижний мир</h2>
+          </div>
+          <div class="max-w-3xl mx-auto">
+            <p class="text-orange-100 text-lg leading-relaxed mb-4">
+              Дерево Мудрости зазеленело и подарило вам огниво. Вы зажгли древнюю рамку из чёрного обсидиана, и перед вами открылся проход в жаркий Нижний мир (Незер).
+            </p>
+            <div class="video-wrap">
+              <iframe src="https://vk.ru/video_ext.php?oid=200006545199&id=456239019&hash=9fb777ae41cce186"
+                      allowfullscreen="1"
+                      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 10: СЮЖЕТ — ПЕРЕХОД В НЕЗЕР (ФОТО) ================= -->
+      <section class="slide slide-anim hidden" data-world="Сюжет: Переход в Незер">
+        <div class="mc-card bg-gradient-to-br from-amber-950 via-red-950 to-slate-950 rounded-3xl p-6 md:p-10">
+          <div class="text-center mb-6">
+            <span class="bg-orange-500/20 border border-orange-400/40 text-orange-300 text-xs font-bold px-3 py-1 rounded-full uppercase">Сюжетный поворот</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white mt-2">Вокруг кипят реки лавы…</h2>
+          </div>
+          <div class="max-w-2xl mx-auto">
+            <p class="text-orange-100 text-lg leading-relaxed mb-4">
+              Вокруг кипят реки лавы, светятся гроздья светокамня и возвышаются чёрные стены огромного Бастиона. Но пройти дальше просто так не получится — на страже стоят местные жители.
+            </p>
+            <div class="rounded-2xl overflow-hidden bg-slate-950/60 flex items-center justify-center">
+              <img src="https://sun9-52.vkuserphoto.ru/s/v1/ig2/38b-UvEubwgdCIhA-FJdzFv_2bmAAkFzgirGKbIfUpoSY_l9Vc3ohSITUBodw_Ksmw05dVmuRTJ8_0KW6xFoKHOa.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&cs=1280x0" alt="Нижний мир" class="w-full h-auto object-cover rounded-xl">
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 11: ОБРАЩЕНИЕ ПИГЛИНОВ ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 2: Обращение Пиглинов">
+        <div class="mc-card bg-gradient-to-r from-orange-950 via-amber-950 to-slate-900 rounded-3xl p-6 md:p-10 grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/40 text-amber-300 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
+              <i class="fa-solid fa-coins"></i> Обращение Пиглинов перед испытанием
+            </div>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white">Стражи золотого Бастиона</h2>
+            <blockquote class="bg-slate-900/90 border-l-4 border-amber-400 p-6 rounded-2xl text-xl md:text-2xl font-semibold text-amber-100 italic">
+              «Стойте, путники! Мы — Пиглины. Нас заточили здесь за то, что мы слишком много играли в игры. Мы не можем выбраться. Помогите победить злого Иссушителя в крепости — и мы дадим вам волшебный артефакт, который укажет путь в Эндер-мир».
+            </blockquote>
+            <p class="text-amber-200/80 text-base">
+              Но Иссушитель просто так не сдастся. Он приготовил два испытания. Справитесь — он исчезнет.
+            </p>
+          </div>
+          <div class="md:col-span-5 rounded-2xl overflow-hidden bg-slate-950/60 flex items-center justify-center">
+            <img src="https://sun9-87.vkuserphoto.ru/s/v1/ig2/pUE_Y1sv6dLkQEBtNilNOSPyRLOHWEmY-joof6KnGJlDPlbTRjnpgqfySaebk9n8RiqmEpjUiwRQ2VPjx8dwiug_.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&cs=1280x0" alt="Пиглины" class="w-full h-full object-cover rounded-xl">
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 12: ИСПЫТАНИЕ 1 — СОРТИРОВКА ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 2: Карта добрых поступков">
+        <div class="mc-card bg-slate-900 rounded-3xl p-6 md:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase text-amber-400">Испытание Иссушителя 1 из 2 • Карта добрых поступков</span>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-white">Распределите поступки по категориям</h2>
+            </div>
+            <div class="bg-rose-950 border border-rose-700 px-4 py-2 rounded-xl text-sm font-bold text-rose-200">
+              <i class="fa-solid fa-heart-crack mr-1"></i> Здоровье Иссушителя: <span id="wither-health">300</span>
+            </div>
+          </div>
+
+          <div class="w-full h-4 bg-slate-800 rounded-full mb-6 overflow-hidden border-2 border-rose-700/50">
+            <div id="wither-health-bar" class="h-full bg-gradient-to-r from-rose-600 to-red-500 dragon-health-bar" style="width: 100%;"></div>
+          </div>
+
+          <div class="bg-amber-950/40 border-2 border-amber-600/40 rounded-2xl p-6 md:p-8">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-16 h-16 rounded-xl overflow-hidden bg-rose-900/60 border-2 border-rose-500 flex items-center justify-center flex-shrink-0">
+                <img src="https://sun9-70.vkuserphoto.ru/s/v1/ig2/c8jb1vxp1GNptX4qJA4PT0SN5kMexe94OFwurFhC60i_krsilkTFsC_yRM10hh1i97oHBH4BXfYiq58tGh7SYGaE.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1080x1080,1280x1280,1440x1440,2048x2048&from=bu&cs=1280x0" alt="Иссушитель" class="w-full h-full object-cover">
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase text-rose-300">Иссушитель испытывает вашу мудрость</p>
+                <p class="text-white text-lg font-semibold">«Разложите поступки по правильным сундукам. Ошибётесь — я заберу у вас здоровье».</p>
+              </div>
+            </div>
+
+            <p class="text-xs font-bold uppercase text-amber-300 mb-2">Доступные карточки (нажмите на карточку, затем на нужный сундук):</p>
+            <div id="sort-pool" class="flex flex-wrap gap-3 mb-6 min-h-[80px] p-3 bg-slate-900/60 rounded-xl border border-slate-700">
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-4">
+              <div class="category-zone bg-emerald-950/60 border-2 border-emerald-600/50 rounded-2xl p-4" data-category="good" onclick="dropToCategory('good')">
+                <h3 class="text-lg font-bold text-emerald-400 mb-2"><i class="fa-solid fa-heart mr-1"></i> Добрый поступок</h3>
+                <div class="category-items space-y-2" id="cat-good"></div>
+              </div>
+              <div class="category-zone bg-slate-800/60 border-2 border-slate-600/50 rounded-2xl p-4" data-category="neutral" onclick="dropToCategory('neutral')">
+                <h3 class="text-lg font-bold text-slate-300 mb-2"><i class="fa-solid fa-face-meh mr-1"></i> Равнодушие</h3>
+                <div class="category-items space-y-2" id="cat-neutral"></div>
+              </div>
+              <div class="category-zone bg-rose-950/60 border-2 border-rose-600/50 rounded-2xl p-4" data-category="bad" onclick="dropToCategory('bad')">
+                <h3 class="text-lg font-bold text-rose-400 mb-2"><i class="fa-solid fa-face-angry mr-1"></i> Плохой поступок</h3>
+                <div class="category-items space-y-2" id="cat-bad"></div>
+              </div>
+            </div>
+
+            <div id="sort-feedback" class="mt-5 text-center font-bold text-lg min-h-[2rem]"></div>
+          </div>
+
+          <div class="mt-6 bg-sky-950/60 border-2 border-sky-500/40 rounded-2xl p-4 flex items-start gap-3">
+            <img src="https://psv4.vkuserphoto.ru/s/v1/d2/uY3NVGk73ftq8a0bBu0We8LbjYQeHkpiO7Tb7lPM2cO6lducfYeW0qJyrh6IEdd3MkbY3H5exNYRjR4emHXFrH_dkT-uQW4Qkw22tRft16PNsjKGtl__EJPRDnrtR7kHSKC48YenkOGR/image_stiv.png" alt="Стив" class="steve-small">
+            <div>
+              <p class="text-xs font-bold uppercase text-sky-300 mb-1"><i class="fa-solid fa-comment-dots mr-1"></i> Совет от Стива</p>
+              <p class="text-slate-200 text-sm italic">«Подумайте: это добрый поступок, равнодушие или плохой? Каждая правильная карточка нанесёт Иссушителю урон».</p>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 13: «НАЙДИ ОШИБКУ В СОВЕТАХ» (С ЗДОРОВЬЕМ) ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 2: Найди ошибку в советах">
+        <div class="mc-card bg-slate-900 rounded-3xl p-6 md:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase text-amber-400">Испытание Иссушителя 2 из 2 • Найди ошибку в советах</span>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-white">Найдите советы с ошибкой</h2>
+            </div>
+            <div class="bg-rose-950 border border-rose-700 px-4 py-2 rounded-xl text-sm font-bold text-rose-200">
+              <i class="fa-solid fa-heart-crack mr-1"></i> Здоровье Иссушителя: <span id="wither-health-2">300</span>
+            </div>
+          </div>
+
+          <div class="w-full h-4 bg-slate-800 rounded-full mb-6 overflow-hidden border-2 border-rose-700/50">
+            <div id="wither-health-bar-2" class="h-full bg-gradient-to-r from-rose-600 to-red-500 dragon-health-bar" style="width: 100%;"></div>
+          </div>
+
+          <div class="bg-amber-950/40 border-2 border-amber-600/40 rounded-2xl p-6 md:p-8">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-16 h-16 rounded-xl overflow-hidden bg-rose-900/60 border-2 border-rose-500 flex items-center justify-center flex-shrink-0">
+                <img src="https://sun9-70.vkuserphoto.ru/s/v1/ig2/c8jb1vxp1GNptX4qJA4PT0SN5kMexe94OFwurFhC60i_krsilkTFsC_yRM10hh1i97oHBH4BXfYiq58tGh7SYGaE.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1080x1080,1280x1280,1440x1440,2048x2048&from=bu&cs=1280x0" alt="Иссушитель" class="w-full h-full object-cover">
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase text-rose-300">Иссушитель хитрит</p>
+                <p class="text-white text-lg font-semibold">«Вот мои советы. Некоторые из них с ошибкой — они вредят здоровью и учёбе. Найдите их».</p>
+              </div>
+            </div>
+
+            <p class="text-xs font-bold uppercase text-amber-300 mb-2">Нажимайте на советы, в которых есть ошибка:</p>
+            <div id="trap-grid" class="grid sm:grid-cols-2 gap-3">
+            </div>
+
+            <div id="trap-feedback" class="mt-5 text-center font-bold text-lg min-h-[2rem]"></div>
+          </div>
+
+          <div class="mt-6 bg-sky-950/60 border-2 border-sky-500/40 rounded-2xl p-4 flex items-start gap-3">
+            <img src="https://psv4.vkuserphoto.ru/s/v1/d2/uY3NVGk73ftq8a0bBu0We8LbjYQeHkpiO7Tb7lPM2cO6lducfYeW0qJyrh6IEdd3MkbY3H5exNYRjR4emHXFrH_dkT-uQW4Qkw22tRft16PNsjKGtl__EJPRDnrtR7kHSKC48YenkOGR/image_stiv.png" alt="Стив" class="steve-small">
+            <div>
+              <p class="text-xs font-bold uppercase text-sky-300 mb-1"><i class="fa-solid fa-comment-dots mr-1"></i> Совет от Стива</p>
+              <p class="text-slate-200 text-sm italic">«Читайте каждый совет внимательно. Иссушитель специально сделал часть советов с подвохом — они звучат правильно, но на самом деле вредят».</p>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 14: ПОБЕДА НАД ИССУШИТЕЛЕМ ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 2: Победа над Иссушителем">
+        <div class="mc-card bg-gradient-to-br from-amber-900 via-yellow-950 to-slate-900 rounded-3xl p-6 md:p-10 grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-6 rounded-2xl overflow-hidden bg-slate-950/60 flex items-center justify-center">
+            <img src="https://sun9-16.vkuserphoto.ru/s/v1/ig2/t7_Cac7PVyvdMirgRk9HOgkHjEVlo-t2WG1tkUZW9yfEDCGFVfkGt5-jhP51LoaDO1reoAnHsHvNbavJs1IigVti.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&cs=1280x0" alt="Пиглины вручают артефакт" class="w-full h-auto object-cover rounded-xl">
+          </div>
+          <div class="md:col-span-6 space-y-5">
+            <span class="bg-yellow-500/20 border border-yellow-400/40 text-yellow-300 text-xs font-bold px-3 py-1 rounded-full uppercase">Иссушитель побеждён</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white">Пиглины свободны и дарят артефакт</h2>
+            <blockquote class="bg-slate-900/80 border-l-4 border-yellow-400 p-5 rounded-2xl text-xl font-semibold text-yellow-100 italic">
+              «Ура! Вы победили Иссушителя и освободили нас. Держите волшебный артефакт — Око Энда. Оно укажет путь к крепости и откроет портал в Эндер-мир».
+            </blockquote>
+            <div class="flex items-center gap-3 bg-emerald-950/80 border border-emerald-500/40 p-4 rounded-xl text-emerald-300 font-semibold">
+              <i class="fa-solid fa-eye text-2xl"></i>
+              <span>Получен артефакт: Око Энда (1 шт.) — ключ к порталу в Край.</span>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 15: ФИЗМИНУТКА ================= -->
+      <section class="slide slide-anim hidden" data-world="Физминутка: Поиск крепости">
+        <div class="mc-card bg-fizminutka rounded-3xl p-6 md:p-10">
+          <div class="text-center mb-6">
+            <span class="bg-purple-500/20 border border-purple-400/40 text-purple-300 text-xs font-bold px-3 py-1 rounded-full uppercase">Физминутка • Разомнитесь</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white mt-2">Ищем крепость Энда</h2>
+            <p class="text-purple-100 text-lg mt-2">Око Энда указывает путь. Выполните все три упражнения, чтобы найти крепость.</p>
+          </div>
+
+          <div class="flex justify-center mb-6">
+            <div class="audio-square-wrap">
+              <iframe src="https://vk.ru/video_ext.php?oid=200006545199&id=456239021&hash=ea14494e216abd3f"
+                      allowfullscreen="1"
+                      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6">
+            <div onclick="completeExercise(this, 'ex1')" class="exercise-card cursor-pointer bg-slate-800/80 hover:bg-slate-700/80 border-2 border-purple-600/50 rounded-2xl text-center transition">
+              <div class="ex-img-wrap">
+                <img src="https://sun9-77.vkuserphoto.ru/s/v1/ig2/EoWvPgXdjc9T0rGzFML_daiVeoLo_A0FkaDHT73V2zoMtqc5p1AvVxPfQ7qoN0tZxBIlHitv9Z3JtxrzsV3O0ezn.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1080x1080,1280x1280,1440x1440,2048x2048&from=bu&cs=1280x0" alt="Шагаем на месте">
+              </div>
+              <div class="px-6 pb-6 pt-3">
+                <h3 class="text-xl font-bold text-purple-300 mb-2">Шагаем на месте</h3>
+                <p class="text-slate-300">Око Энда летит вперёд — шагаем за ним. Раз-два, раз-два.</p>
+                <div class="mt-3 text-xs font-bold text-purple-400 exercise-status">Нажмите, когда выполните</div>
+              </div>
+            </div>
+            <div onclick="completeExercise(this, 'ex2')" class="exercise-card cursor-pointer bg-slate-800/80 hover:bg-slate-700/80 border-2 border-purple-600/50 rounded-2xl text-center transition">
+              <div class="ex-img-wrap">
+                <img src="https://sun9-82.vkuserphoto.ru/s/v1/ig2/OyTp7b9KkOCWPU979jN1sUnUOwZOTGk4oLsAlyBHFXRg-aYgajoudWZAn9wG86oKauG6QG-4l7V1HfnJskVOcdEJ.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1024x1024&from=bu&u=fsl7x6nFyr006EAM_AGS3ZM1OztiDlecxSg0Kar3yDM&cs=1024x0" alt="Светим фонариком">
+              </div>
+              <div class="px-6 pb-6 pt-3">
+                <h3 class="text-xl font-bold text-purple-300 mb-2">Светим фонариком</h3>
+                <p class="text-slate-300">В крепости темно. Поднимаем руки вверх-вниз, освещаем путь.</p>
+                <div class="mt-3 text-xs font-bold text-purple-400 exercise-status">Нажмите, когда выполните</div>
+              </div>
+            </div>
+            <div onclick="completeExercise(this, 'ex3')" class="exercise-card cursor-pointer bg-slate-800/80 hover:bg-slate-700/80 border-2 border-purple-600/50 rounded-2xl text-center transition">
+              <div class="ex-img-wrap">
+                <img src="https://sun9-8.vkuserphoto.ru/s/v1/ig2/IMQBZD-FkqciBPAI9o750Evjp0FzcEjEnl4QWY8o25GczWrAQGVzrPCCQZuQbvnWfgDED-j7UuimMlzSq7yAJQ4J.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1080x1080,1280x1280,1440x1440,2048x2048&from=bu&cs=1280x0" alt="Прыгаем через лаву">
+              </div>
+              <div class="px-6 pb-6 pt-3">
+                <h3 class="text-xl font-bold text-purple-300 mb-2">Прыгаем через лаву</h3>
+                <p class="text-slate-300">Прыг-скок. Перепрыгиваем опасные места на пути к крепости.</p>
+                <div class="mt-3 text-xs font-bold text-purple-400 exercise-status">Нажмите, когда выполните</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="fortress-found" class="mt-6 bg-slate-900/80 border border-purple-600/40 rounded-2xl p-5 text-center hidden">
+            <p class="text-white text-lg font-semibold">🎉 Крепость найдена. Око Энда активировало портал — входим в Эндер-мир.</p>
+          </div>
+          <div id="exercise-hint" class="mt-6 bg-slate-900/60 border border-slate-700 rounded-2xl p-4 text-center text-slate-400 text-sm">
+            Выполните все три упражнения (нажмите на каждую карточку), чтобы найти крепость.
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 16: СЮЖЕТ — ПУТЬ В ЭНДЕР-МИР ================= -->
+      <section class="slide slide-anim hidden" data-world="Сюжет: Крепость Края">
+        <div class="mc-card bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 rounded-3xl p-6 md:p-10 grid md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-4">
+            <span class="bg-purple-500/20 border border-purple-400/40 text-purple-300 text-xs font-bold px-3 py-1 rounded-full uppercase">Глава 3 • Подземная крепость</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white">Прыжок в звёздную бездну Края</h2>
+            <p class="text-purple-100 text-lg leading-relaxed">
+              Вы вставили артефакт в рамку портала, и зал озарился космическим сиянием. Сделав шаг вперёд, вы оказались на парящем острове из бледного камня посреди бесконечного тёмного космоса. Это Эндер-мир (Край).
+            </p>
+          </div>
+          <div class="rounded-2xl overflow-hidden bg-slate-950/60 flex items-center justify-center">
+            <img src="https://sun9-71.vkuserphoto.ru/s/v1/ig2/bbbXu22-gnQCRn2OBFAoHYOV6PqX_DAXBP9Ji3wuOhD9Im6oW1eVlHaBihIhx6IiEJuhsR0I_qf4H6ScAv-6_fwm.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&cs=1280x0" alt="Портал в Эндер-мир" class="w-full h-auto object-cover rounded-xl">
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 17: УГРОЗА ЭНДЕРМЕНОВ ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 3: Угроза Эндерменов">
+        <div class="mc-card bg-gradient-to-r from-purple-950 via-fuchsia-950 to-slate-950 rounded-3xl p-6 md:p-10 grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-5 rounded-2xl overflow-hidden bg-slate-950/70 flex items-center justify-center">
+            <img src="https://sun9-2.vkuserphoto.ru/s/v1/ig2/X1-CyDCbTInrM-E_L2qTASTirG5EbNJFRU0SI5Ko47IEcXBQLwFMvzmUT9273ZSoPeitUAb3eqH5kEagf7sRqWvG.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&cs=1280x0" alt="Эндермены" class="w-full h-auto object-cover rounded-xl">
+          </div>
+          <div class="md:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 bg-fuchsia-500/20 border border-fuchsia-400/50 text-fuchsia-300 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
+              <i class="fa-solid fa-triangle-exclamation"></i> Обращение перед Суперигрой: Опасность
+            </div>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white">Эндермены преграждают путь</h2>
+            <blockquote class="bg-slate-900/90 border-l-4 border-fuchsia-500 p-6 rounded-2xl text-xl md:text-2xl font-semibold text-fuchsia-100 italic">
+              «Зачем вы явились в наш Край? Великий Дракон околдовал нас. Мы не пропустим вас, пока Дракон жив. Но рядом лежит древняя книга — она подскажет, как его победить».
+            </blockquote>
+            <p class="text-purple-200 text-base">
+              Эндермены заколдованы злыми чарами Дракона. Чтобы спасти их и победить босса, нужно прочитать книгу и сразиться с Драконом в Логической Суперигре.
+            </p>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 18: ОТКРЫТАЯ КНИГА ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 3: Древняя книга">
+        <div class="mc-card bg-slate-900 rounded-3xl p-6 md:p-10">
+          <div class="text-center mb-6">
+            <span class="bg-purple-500/20 border border-purple-400/40 text-purple-300 text-xs font-bold px-3 py-1 rounded-full uppercase">Древняя книга</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white mt-2">Как победить Дракона Края</h2>
+          </div>
+          <div class="bg-amber-100 border-8 border-amber-800 rounded-3xl p-8 md:p-10 max-w-3xl mx-auto" style="box-shadow: 10px 10px 0 #4a2e1c;">
+            <div class="flex flex-col md:flex-row gap-6 items-center">
+              <div class="text-7xl">📖</div>
+              <div class="flex-1 text-amber-950">
+                <p class="text-xs font-bold uppercase tracking-widest mb-2 text-amber-700">Страница 1</p>
+                <p class="text-2xl font-extrabold mb-3">«Победа над Драконом — не в силе, а в логике и смекалке».</p>
+                <p class="text-lg font-semibold mb-2">Дракон силён, но у него есть слабые места. Отвечайте на его каверзные вопросы — и каждый правильный ответ нанесёт ему урон.</p>
+                <p class="text-md italic">«Будьте внимательны: Дракон любит подсказывать неверные ответы и путать вас».</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 19: ВОПРОС 1 ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 3: Бой с Драконом">
+        <div class="mc-card bg-slate-900 rounded-3xl p-6 md:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase text-fuchsia-400">Суперигра с Драконом • Вопрос 1 из 3</span>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-white">Нанесите урон Дракону Края</h2>
+            </div>
+            <div class="bg-rose-950 border border-rose-700 px-4 py-2 rounded-xl text-sm font-bold text-rose-200">
+              <i class="fa-solid fa-dragon mr-1"></i> Здоровье Дракона: <span id="dragon-health">300</span>
+            </div>
+          </div>
+          <div class="w-full h-4 bg-slate-800 rounded-full mb-6 overflow-hidden border-2 border-rose-700/50">
+            <div id="dragon-health-bar" class="h-full bg-gradient-to-r from-fuchsia-600 to-purple-500 dragon-health-bar" style="width: 100%;"></div>
+          </div>
+          <div class="bg-purple-950/40 border-2 border-purple-600/40 rounded-2xl p-6 md:p-8">
+            <div class="flex items-center gap-3 mb-4">
+              <img src="https://sun9-51.vkuserphoto.ru/s/v1/ig2/uYepnajxhhPWgJU7eYZFn2f7cayB6eBYezIdV0otXAaqtPlyWqSSdItwvD0_m3fB7ddvXLVlwZKIFUFBf_4zdZLk.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&cs=1280x0" alt="Дракон" class="dragon-icon">
+              <div>
+                <p class="text-xs font-bold uppercase text-fuchsia-300">Дракон Края атакует</p>
+                <p class="text-white text-lg font-semibold">«Попробуйте ответить на мою загадку».</p>
+              </div>
+            </div>
+            <p class="text-white text-xl md:text-2xl font-semibold mb-6 leading-relaxed">
+              Вопрос 1: «Что тяжелее: килограмм алмазов или килограмм перьев? Будьте внимательны — я люблю путать».
+            </p>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <button onclick="checkDragonAnswer(1, false, this)" class="text-left px-5 py-4 rounded-xl bg-slate-800 hover:bg-rose-900/60 border-2 border-slate-700 hover:border-rose-500 transition font-semibold text-white">
+                💎 Килограмм алмазов тяжелее
+              </button>
+              <button onclick="checkDragonAnswer(1, true, this)" class="text-left px-5 py-4 rounded-xl bg-slate-800 hover:bg-emerald-900/60 border-2 border-slate-700 hover:border-emerald-500 transition font-semibold text-white">
+                ⚖️ Они одинаковые по весу
+              </button>
+            </div>
+            <div id="dragon-feedback-1" class="mt-5 text-center font-bold text-lg min-h-[2rem]"></div>
+          </div>
+          <div class="mt-6 bg-sky-950/60 border-2 border-sky-500/40 rounded-2xl p-4 flex items-start gap-3">
+            <img src="https://psv4.vkuserphoto.ru/s/v1/d2/uY3NVGk73ftq8a0bBu0We8LbjYQeHkpiO7Tb7lPM2cO6lducfYeW0qJyrh6IEdd3MkbY3H5exNYRjR4emHXFrH_dkT-uQW4Qkw22tRft16PNsjKGtl__EJPRDnrtR7kHSKC48YenkOGR/image_stiv.png" alt="Стив" class="steve-small">
+            <div>
+              <p class="text-xs font-bold uppercase text-sky-300 mb-1"><i class="fa-solid fa-comment-dots mr-1"></i> Совет от Стива</p>
+              <p class="text-slate-200 text-sm italic">«Дракон хитрый. Он хочет, чтобы вы ответили неверно. Подумайте: килограмм — он и есть килограмм, что алмазов, что перьев».</p>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 20: ВОПРОС 2 ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 3: Бой с Драконом">
+        <div class="mc-card bg-slate-900 rounded-3xl p-6 md:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase text-fuchsia-400">Суперигра с Драконом • Вопрос 2 из 3</span>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-white">Нанесите урон Дракону Края</h2>
+            </div>
+            <div class="bg-rose-950 border border-rose-700 px-4 py-2 rounded-xl text-sm font-bold text-rose-200">
+              <i class="fa-solid fa-dragon mr-1"></i> Здоровье Дракона: <span id="dragon-health-2">300</span>
+            </div>
+          </div>
+          <div class="w-full h-4 bg-slate-800 rounded-full mb-6 overflow-hidden border-2 border-rose-700/50">
+            <div id="dragon-health-bar-2" class="h-full bg-gradient-to-r from-fuchsia-600 to-purple-500 dragon-health-bar" style="width: 100%;"></div>
+          </div>
+          <div class="bg-purple-950/40 border-2 border-purple-600/40 rounded-2xl p-6 md:p-8">
+            <div class="flex items-center gap-3 mb-4">
+              <img src="https://sun9-51.vkuserphoto.ru/s/v1/ig2/uYepnajxhhPWgJU7eYZFn2f7cayB6eBYezIdV0otXAaqtPlyWqSSdItwvD0_m3fB7ddvXLVlwZKIFUFBf_4zdZLk.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&cs=1280x0" alt="Дракон" class="dragon-icon">
+              <div>
+                <p class="text-xs font-bold uppercase text-fuchsia-300">Дракон Края атакует</p>
+                <p class="text-white text-lg font-semibold">«Следующая загадка. Думайте быстрее».</p>
+              </div>
+            </div>
+            <p class="text-white text-xl md:text-2xl font-semibold mb-6 leading-relaxed">
+              Вопрос 2: «Петя выше ростом, чем Ваня, а Ваня выше, чем Коля. Кто из мальчиков самый высокий?»
+            </p>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <button onclick="checkDragonAnswer(2, true, this)" class="text-left px-5 py-4 rounded-xl bg-slate-800 hover:bg-emerald-900/60 border-2 border-slate-700 hover:border-emerald-500 transition font-semibold text-white">
+                🏆 Петя
+              </button>
+              <button onclick="checkDragonAnswer(2, false, this)" class="text-left px-5 py-4 rounded-xl bg-slate-800 hover:bg-rose-900/60 border-2 border-slate-700 hover:border-rose-500 transition font-semibold text-white">
+                👦 Коля
+              </button>
+            </div>
+            <div id="dragon-feedback-2" class="mt-5 text-center font-bold text-lg min-h-[2rem]"></div>
+          </div>
+          <div class="mt-6 bg-sky-950/60 border-2 border-sky-500/40 rounded-2xl p-4 flex items-start gap-3">
+            <img src="https://psv4.vkuserphoto.ru/s/v1/d2/uY3NVGk73ftq8a0bBu0We8LbjYQeHkpiO7Tb7lPM2cO6lducfYeW0qJyrh6IEdd3MkbY3H5exNYRjR4emHXFrH_dkT-uQW4Qkw22tRft16PNsjKGtl__EJPRDnrtR7kHSKC48YenkOGR/image_stiv.png" alt="Стив" class="steve-small">
+            <div>
+              <p class="text-xs font-bold uppercase text-sky-300 mb-1"><i class="fa-solid fa-comment-dots mr-1"></i> Совет от Стива</p>
+              <p class="text-slate-200 text-sm italic">«Читайте внимательно. Петя выше Вани, Ваня выше Коли. Значит, самый высокий — Петя».</p>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 21: ВОПРОС 3 ================= -->
+      <section class="slide slide-anim hidden" data-world="Мир 3: Бой с Драконом">
+        <div class="mc-card bg-slate-900 rounded-3xl p-6 md:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase text-fuchsia-400">Суперигра с Драконом • Вопрос 3 из 3</span>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-white">Финальный удар</h2>
+            </div>
+            <div class="bg-rose-950 border border-rose-700 px-4 py-2 rounded-xl text-sm font-bold text-rose-200">
+              <i class="fa-solid fa-dragon mr-1"></i> Здоровье Дракона: <span id="dragon-health-3">300</span>
+            </div>
+          </div>
+          <div class="w-full h-4 bg-slate-800 rounded-full mb-6 overflow-hidden border-2 border-rose-700/50">
+            <div id="dragon-health-bar-3" class="h-full bg-gradient-to-r from-fuchsia-600 to-purple-500 dragon-health-bar" style="width: 100%;"></div>
+          </div>
+          <div class="bg-purple-950/40 border-2 border-purple-600/40 rounded-2xl p-6 md:p-8">
+            <div class="flex items-center gap-3 mb-4">
+              <img src="https://sun9-51.vkuserphoto.ru/s/v1/ig2/uYepnajxhhPWgJU7eYZFn2f7cayB6eBYezIdV0otXAaqtPlyWqSSdItwvD0_m3fB7ddvXLVlwZKIFUFBf_4zdZLk.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&cs=1280x0" alt="Дракон" class="dragon-icon">
+              <div>
+                <p class="text-xs font-bold uppercase text-fuchsia-300">Дракон Края атакует</p>
+                <p class="text-white text-lg font-semibold">«Последняя загадка. Если ответите — я исчезну».</p>
+              </div>
+            </div>
+            <p class="text-white text-xl md:text-2xl font-semibold mb-6 leading-relaxed">
+              Вопрос 3: «На столе горело 5 свечей. Две свечи задули, и они погасли. Сколько свечей осталось на столе?»
+            </p>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <button onclick="checkDragonAnswer(3, false, this)" class="text-left px-5 py-4 rounded-xl bg-slate-800 hover:bg-rose-900/60 border-2 border-slate-700 hover:border-rose-500 transition font-semibold text-white">
+                🕯️ Только 3 свечи
+              </button>
+              <button onclick="checkDragonAnswer(3, true, this)" class="text-left px-5 py-4 rounded-xl bg-slate-800 hover:bg-emerald-900/60 border-2 border-slate-700 hover:border-emerald-500 transition font-semibold text-white">
+                🕯️ Все 5 свечей (погасшие тоже остались)
+              </button>
+            </div>
+            <div id="dragon-feedback-3" class="mt-5 text-center font-bold text-lg min-h-[2rem]"></div>
+          </div>
+          <div class="mt-6 bg-sky-950/60 border-2 border-sky-500/40 rounded-2xl p-4 flex items-start gap-3">
+            <img src="https://psv4.vkuserphoto.ru/s/v1/d2/uY3NVGk73ftq8a0bBu0We8LbjYQeHkpiO7Tb7lPM2cO6lducfYeW0qJyrh6IEdd3MkbY3H5exNYRjR4emHXFrH_dkT-uQW4Qkw22tRft16PNsjKGtl__EJPRDnrtR7kHSKC48YenkOGR/image_stiv.png" alt="Стив" class="steve-small">
+            <div>
+              <p class="text-xs font-bold uppercase text-sky-300 mb-1"><i class="fa-solid fa-comment-dots mr-1"></i> Совет от Стива</p>
+              <p class="text-slate-200 text-sm italic">«Погасшие свечи никуда не исчезли — они остались на столе. Скажите: все 5 свечей».</p>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 22: ВИДЕО ПОБЕДЫ ================= -->
+      <section class="slide slide-anim hidden" data-world="Финал Края: Победа">
+        <div class="mc-card bg-slate-900 rounded-3xl p-6 md:p-8">
+          <div class="text-center mb-6">
+            <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full uppercase">Победа в Суперигре</span>
+            <h2 class="text-2xl md:text-4xl font-extrabold text-white mt-2">Дракон повержен</h2>
+          </div>
+          <div class="max-w-2xl mx-auto">
+            <div class="video-wrap">
+              <iframe src="https://vk.ru/video_ext.php?oid=200006545199&id=456239018&hash=cb69f2c0c21e289d"
+                      allowfullscreen="1"
+                      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 23: БЛАГОДАРНОСТЬ ЭНДЕРМЕНОВ ================= -->
+      <section class="slide slide-anim hidden" data-world="Финал Края: Благодарность">
+        <div class="mc-card bg-slate-900 rounded-3xl p-6 md:p-8">
+          <div class="text-center mb-6">
+            <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full uppercase">Победа в Суперигре</span>
+            <h2 class="text-2xl md:text-4xl font-extrabold text-white mt-2">Эндермены свободны</h2>
+          </div>
+          <div class="max-w-2xl mx-auto">
+            <div class="bg-purple-950/60 border-2 border-purple-500/40 rounded-2xl p-5">
+              <div class="rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center">
+                <img src="https://sun9-68.vkuserphoto.ru/s/v1/ig2/08ZPRL0GexVPocj34s1FTGrIonAfPwoL6rm7m6Y8F1RnwXusCYm-gGjZOy1LmSXz5AOcFdm9nSqU_y2M0iFPe0vB.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&u=PFtu4ehPY7rMNnZbowDSveK3VpA-p8JIf-NG5yRWRaA&cs=1280x0" alt="Эндермены благодарят" class="w-full h-auto object-cover rounded-xl">
+              </div>
+              <p class="mt-3 text-sm text-purple-200 leading-snug">
+                Эндермены кланяются вам и говорят: «Вы освободили наш Край от чар Дракона. Теперь мы снова можем спокойно жить в своём мире. Спасибо вам за смелость и дружбу».
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 24: ВСЕ ГЕРОИ БЛАГОДАРЯТ (ВИДЕО) ================= -->
+      <section class="slide slide-anim hidden" data-world="Финал: Общий праздник">
+        <div class="mc-card bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-900 rounded-3xl p-6 md:p-10 grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7">
+            <div class="video-wrap">
+              <iframe src="https://vk.ru/video_ext.php?oid=200006545199&id=456239020&hash=50ab8105435e0158"
+                      allowfullscreen="1"
+                      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+            </div>
+          </div>
+          <div class="md:col-span-5 space-y-5">
+            <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full uppercase">Праздник трёх измерений</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white">Все герои благодарят вас за помощь</h2>
+            <p class="text-emerald-100 text-lg leading-relaxed">
+              Жители Верхнего мира, золотолюбивые Пиглины и освобождённые Эндермены собрались вместе.
+            </p>
+            <blockquote class="bg-slate-900/80 border-l-4 border-emerald-400 p-4 rounded-xl text-base text-slate-200 italic">
+              «Спасибо вам за смелость, дружбу и находчивость. Вы восстановили мир во всей вселенной Майнкрафт».
+            </blockquote>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 25: СТИВ ВОЗВРАЩАЕТ ДОМОЙ ================= -->
+      <section class="slide slide-anim hidden" data-world="Эпилог: Возвращение домой">
+        <div class="mc-card bg-gradient-to-br from-sky-950 via-slate-900 to-emerald-950 rounded-3xl p-8 md:p-12 text-center">
+          <div class="w-44 h-44 mx-auto rounded-full flex items-center justify-center p-2 relative overflow-hidden bg-slate-950 mb-6 border-2 border-sky-500/40">
+            <img src="https://psv4.vkuserphoto.ru/s/v1/d2/uY3NVGk73ftq8a0bBu0We8LbjYQeHkpiO7Tb7lPM2cO6lducfYeW0qJyrh6IEdd3MkbY3H5exNYRjR4emHXFrH_dkT-uQW4Qkw22tRft16PNsjKGtl__EJPRDnrtR7kHSKC48YenkOGR/image_stiv.png" alt="Стив" class="w-full h-full object-contain rounded-full">
+          </div>
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-950/80 px-4 py-1.5 rounded-full border border-emerald-600/40">Портал домой активирован</span>
+          <h2 class="text-3xl md:text-5xl font-extrabold text-white mt-4 mb-4">Стив возвращает вас в реальный мир</h2>
+          <p class="text-xl text-slate-200 max-w-2xl mx-auto mb-8 italic">
+            «Я знал, что вы справитесь. Вы прошли Верхний мир, победили Иссушителя и Дракона Края. Шагайте в светящийся портал — ваш класс и реальный мир ждут героев».
+          </p>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 26: ТОЛЬКО ВИДЕО ================= -->
+      <section class="slide slide-anim hidden" data-world="Финал: Видео">
+        <div class="mc-card bg-slate-900 rounded-3xl p-6 md:p-10">
+          <div class="max-w-3xl mx-auto">
+            <div class="video-wrap">
+              <iframe src="https://vk.ru/video_ext.php?oid=200006545199&id=456239022&hash=93a90ef48ba09ac9"
+                      allowfullscreen="1"
+                      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-6">
+          <button onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg px-10 py-4 rounded-xl inline-flex items-center gap-3">
+            <span>Далее</span><i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= СЛАЙД 27: ГРАМОТА ================= -->
+      <section class="slide slide-anim hidden" data-world="Награда: Грамота">
+        <div class="mc-card bg-slate-900 rounded-3xl p-6 md:p-10">
+          <div class="text-center mb-6">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white">Грамота за прохождение квеста</h2>
+            <p class="text-slate-400 text-sm mt-1">Все поля заполнены. Осталось вписать имя — нажмите на пустое поле и введите его с клавиатуры.</p>
+          </div>
+          <div class="certificate-border bg-yellow-100 rounded-2xl p-8 md:p-12 max-w-3xl mx-auto text-center" style="background: #f7e05e; border-color: #b8860b;">
+            <div class="text-6xl mb-4">🏅</div>
+            <h3 class="font-pixel text-xl md:text-2xl text-amber-950 mb-4">ГРАМОТА</h3>
+            <p class="text-amber-900 text-lg md:text-xl font-semibold mb-2">Награждается</p>
+            <p class="text-amber-950 text-2xl md:text-3xl font-extrabold mb-3">
+              <span class="editable" contenteditable="true" data-placeholder="впишите имя..."></span>
+            </p>
+            <p class="text-amber-900 text-lg mb-2">за</p>
+            <p class="text-amber-950 text-xl md:text-2xl font-bold mb-3">
+              успешное прохождение квеста «Большое путешествие по мирам Майнкрафт»
+            </p>
+            <p class="text-amber-900 text-lg mb-2">в рамках</p>
+            <p class="text-amber-950 text-lg md:text-xl font-semibold mb-4">
+              внеурочного занятия о вреде гаджетов и правилах безопасного использования компьютера
+            </p>
+            <div class="flex justify-center gap-6 text-4xl mb-4">
+              <span>⛏️</span><span>💎</span><span>🔥</span><span>🐉</span><span>🏆</span>
+            </div>
+            <p class="text-amber-800 text-sm italic">«Играйте в игры, но всегда знайте меру!» — Стив</p>
+            <div class="mt-6 flex justify-between items-center text-amber-800 text-sm font-bold border-t-2 border-amber-700 pt-3 flex-wrap gap-2">
+              <span>Дата: 24 октября 2026 г.</span>
+              <span>Подпись: учитель начальных классов</span>
+            </div>
+          </div>
+          <div class="text-center mt-6">
+            <button onclick="goToSlide(0)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-8 py-4 rounded-xl inline-flex items-center gap-3">
+              <i class="fa-solid fa-rotate-left"></i>
+              <span>Пройти квест заново</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <input type="file" id="global-file-input" accept="image/*,video/*" class="hidden">
+
+  <footer class="bg-slate-900/95 border-t border-slate-800 px-4 py-4 sticky bottom-0 z-50">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <button id="prev-btn" onclick="changeSlide(-1)" class="mc-btn bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-white font-bold px-5 py-3 rounded-xl flex items-center gap-2">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Назад</span>
+      </button>
+      <div id="dots-container" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+      <button id="next-btn" onclick="changeSlide(1)" class="mc-btn bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-bold px-6 py-3 rounded-xl flex items-center gap-2">
+        <span>Далее</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // ======================= ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =======================
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let activeMediaTargetId = null;
+    let treeScore = 0;
+    let witherHealth = 300;
+    let dragonHealth = 300;
+    let exercisesDone = { ex1: false, ex2: false, ex3: false };
+
+    // Сортировка
+    let selectedSortCard = null;
+    let sortCorrectCount = 0;
+    const sortTotal = 6;
+
+    // Игра «Запомни и повтори» — картинки
+    const memoryImages = [
+      'https://sun9-68.vkuserphoto.ru/s/v1/ig2/Ep0fZMC_c2wmtwfFAkCaYbi41hmgL6kIHT2oM7L6OkahkFo66KnngC1tBbtddjabmG19PMJlQIn_yG-YZQ1i7Kft.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1080x1080,1280x1280,1440x1440,2048x2048&from=bu&u=_ApEU-D384UyrTYBF2asiNJiKQwjkozksaS9gZ6VLOY&cs=1280x0',
+      'https://sun9-51.vkuserphoto.ru/s/v1/ig2/q4f3p-e3DEqp9vP5aaecKDZobcSvOXUVW1acRoI_ui8VwGzL_o3rLb-CGyJzh4lVnxF_GRBQHMRZJ-uLlJ2oRt-Z.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1080x1080,1280x1280,1440x1440,2048x2048&from=bu&cs=1280x0',
+      'https://sun9-80.vkuserphoto.ru/s/v1/ig2/31AyWiUzs7MrvadaW5OK4YPe3ZZk_7lUJLPTPcpvUUVZjePi3RxadXcLP1LcGPcgy0hJFTqsktyZZitcsdfJgFDr.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1024x1024&from=bu&cs=1024x0',
+      'https://sun9-45.vkuserphoto.ru/s/v1/ig2/no0RP5tLr_qk5KY2qDTvhSA4hNb1QGUkfIZZcFLbzcZjOQG9d5HSo6W_bTti_Vo7ZiW9b9ZdFx5W7LW3BphNTR7T.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1080x1080,1280x1280,1440x1440,2048x2048&from=bu&cs=1280x0'
+    ];
+    const memoryGame = {
+      round: 0,
+      maxRounds: 4,
+      sequence: [],
+      inputIndex: 0,
+      accepting: false,
+      showing: false,
+      roundLengths: [3, 4, 4, 5]
+    };
+
+    // «Найди ошибку в советах»
+    const trapStatements = [
+      { text: 'Играть в гаджеты можно всю ночь, а спать днём', hasError: true, hint: 'Сон ночью необходим для здоровья и учёбы.' },
+      { text: 'Делать перерыв в игре каждые 20–30 минут', hasError: false },
+      { text: 'Держать телефон рядом с подушкой во время сна', hasError: true, hint: 'Перед сном лучше убрать гаджет подальше.' },
+      { text: 'Гулять на улице не менее часа в день', hasError: false },
+      { text: 'Смотреть в экран в темноте, чтобы не мешать другим', hasError: true, hint: 'Это вредит зрению.' },
+      { text: 'Рассказывать родителям, если в игре что-то непонятно', hasError: false }
+    ];
+    let trapFoundErrors = 0;
+    const trapTotalErrors = trapStatements.filter(s => s.hasError).length;
+
+    // ======================= НАВИГАЦИЯ =======================
+    function initNavigationDots() {
+      const dotsContainer = document.getElementById('dots-container');
+      dotsContainer.innerHTML = '';
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('button');
+        dot.className = `w-3 h-3 rounded-sm transition-all ${i === currentSlide ? 'bg-emerald-400 scale-125' : 'bg-slate-700 hover:bg-slate-500'}`;
+        dot.title = `Слайд ${i + 1}`;
+        dot.onclick = () => goToSlide(i);
+        dotsContainer.appendChild(dot);
+      }
+    }
+
+    function updateSlidesUI() {
+      slides.forEach((slide, index) => {
+        slide.classList.toggle('hidden', index !== currentSlide);
+      });
+      const worldName = slides[currentSlide].getAttribute('data-world');
+      document.getElementById('world-indicator').textContent = worldName;
+      document.getElementById('slide-counter').textContent = `Слайд ${currentSlide + 1} из ${totalSlides}`;
+      const percent = Math.round(((currentSlide + 1) / totalSlides) * 100);
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+      document.getElementById('prev-btn').disabled = currentSlide === 0;
+      document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+      initNavigationDots();
+      initGamesForSlide(currentSlide);
+    }
+
+    function initGamesForSlide(index) {
+      if (index === 7) {
+        const container = document.getElementById('memory-buttons');
+        if (container && container.children.length === 0) initMemoryGame();
+      }
+      if (index === 11) {
+        const pool = document.getElementById('sort-pool');
+        if (pool && pool.children.length === 0) initSortGame();
+      }
+      if (index === 12) {
+        initTrapGame();
+      }
+    }
+
+    function changeSlide(direction) {
+      const nextIndex = currentSlide + direction;
+      if (nextIndex >= 0 && nextIndex < totalSlides) {
+        currentSlide = nextIndex;
+        updateSlidesUI();
+      }
+    }
+
+    function goToSlide(index) {
+      currentSlide = index;
+      updateSlidesUI();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') changeSlide(1);
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    // ======================= ЗАГРУЗКА МЕДИА =======================
+    function triggerUpload(slotId) {
+      activeMediaTargetId = slotId;
+      document.getElementById('global-file-input').click();
+    }
+
+    document.getElementById('global-file-input').addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (!file || !activeMediaTargetId) return;
+      const fileURL = URL.createObjectURL(file);
+      const container = document.getElementById(activeMediaTargetId);
+      if (file.type.startsWith('video/')) {
+        container.innerHTML = `<video src="${fileURL}" controls autoplay class="w-full h-full object-contain rounded-xl bg-black"></video>`;
+      } else if (file.type.startsWith('image/')) {
+        container.innerHTML = `<img src="${fileURL}" alt="Загруженное изображение" class="w-full h-full object-contain rounded-xl">`;
+      }
+      event.target.value = '';
+    });
+
+    // ======================= ЗАДАНИЕ 1: ВРЕДНЫЕ СОВЕТЫ =======================
+    function chopTree(card, isHarmful, groupNum) {
+      if (card.classList.contains('chopped')) return;
+
+      if (isHarmful) {
+        card.classList.add('chopped');
+        treeScore++;
+        document.querySelectorAll('.tree-score').forEach(el => {
+          el.textContent = `${treeScore} / 9`;
+        });
+        const feedback = document.getElementById(`tree-feedback-${groupNum}`);
+        feedback.textContent = '✅ Вредный совет убран.';
+        feedback.className = 'mt-5 text-center font-bold text-lg min-h-[2rem] text-emerald-400';
+
+        const groupCards = document.querySelectorAll(`#tree-cards-${groupNum} .tree-card`);
+        const harmfulInGroup = Array.from(groupCards).filter(c => c.getAttribute('onclick').includes('true'));
+        const choppedInGroup = harmfulInGroup.filter(c => c.classList.contains('chopped'));
+
+        if (choppedInGroup.length === harmfulInGroup.length) {
+          setTimeout(() => changeSlide(1), 1200);
+        }
+      } else {
+        card.classList.add('wrong-flash', 'bg-rose-900/60', 'border-rose-500');
+        setTimeout(() => card.classList.remove('wrong-flash', 'bg-rose-900/60', 'border-rose-500'), 600);
+        const feedback = document.getElementById(`tree-feedback-${groupNum}`);
+        feedback.textContent = '❌ Это полезный совет. Не убирайте его — ищите вредные.';
+        feedback.className = 'mt-5 text-center font-bold text-lg min-h-[2rem] text-rose-400';
+      }
+    }
+
+    // ======================= МИР 2: СОРТИРОВКА =======================
+    const sortCards = [
+      { id: 1, text: 'Помочь другу донести тяжёлую сумку', category: 'good', icon: '🤝' },
+      { id: 2, text: 'Пройти мимо плачущего одноклассника', category: 'neutral', icon: '😢' },
+      { id: 3, text: 'Сказать «спасибо» за подарок', category: 'good', icon: '🙏' },
+      { id: 4, text: 'Забрать чужую игрушку без спроса', category: 'bad', icon: '😠' },
+      { id: 5, text: 'Просто смотреть, как кто-то упал, и не помогать', category: 'neutral', icon: '😐' },
+      { id: 6, text: 'Поделиться вкусняшкой с другом', category: 'good', icon: '🍪' }
+    ];
+
+    function initSortGame() {
+      const pool = document.getElementById('sort-pool');
+      if (!pool) return;
+      pool.innerHTML = '';
+      sortCorrectCount = 0;
+      selectedSortCard = null;
+      const shuffled = [...sortCards].sort(() => Math.random() - 0.5);
+      shuffled.forEach(card => {
+        const el = document.createElement('div');
+        el.className = 'sort-card cursor-pointer bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 rounded-xl p-3 flex items-center gap-2 text-sm';
+        el.dataset.id = card.id;
+        el.dataset.category = card.category;
+        el.innerHTML = `<span class="text-xl">${card.icon}</span><span class="text-white font-semibold">${card.text}</span>`;
+        el.onclick = () => selectSortCard(el);
+        pool.appendChild(el);
+      });
+      const fb = document.getElementById('sort-feedback');
+      if (fb) { fb.textContent = ''; fb.className = 'mt-5 text-center font-bold text-lg min-h-[2rem]'; }
+      witherHealth = 300;
+      const wh = document.getElementById('wither-health');
+      if (wh) wh.textContent = '300';
+      const whb = document.getElementById('wither-health-bar');
+      if (whb) whb.style.width = '100%';
+    }
+
+    function selectSortCard(el) {
+      if (el.classList.contains('placed')) return;
+      document.querySelectorAll('.sort-card').forEach(c => c.classList.remove('ring-4', 'ring-fuchsia-400'));
+      el.classList.add('ring-4', 'ring-fuchsia-400');
+      selectedSortCard = el;
+      const fb = document.getElementById('sort-feedback');
+      fb.textContent = 'Теперь нажмите на нужный сундук (категорию).';
+      fb.className = 'mt-5 text-center font-bold text-lg min-h-[2rem] text-fuchsia-400';
+    }
+
+    function dropToCategory(category) {
+      if (!selectedSortCard) return;
+      const correctCategory = selectedSortCard.dataset.category;
+      const feedback = document.getElementById('sort-feedback');
+
+      if (category === correctCategory) {
+        const targetZone = document.querySelector(`[data-category="${category}"] .category-items`);
+        selectedSortCard.classList.add('placed', 'opacity-50');
+        selectedSortCard.classList.remove('ring-4', 'ring-fuchsia-400');
+        selectedSortCard.classList.add('bg-emerald-900/60', 'border-emerald-500');
+        targetZone.appendChild(selectedSortCard);
+        sortCorrectCount++;
+
+        witherHealth = Math.max(0, witherHealth - 50);
+        const wh = document.getElementById('wither-health');
+        if (wh) wh.textContent = witherHealth;
+        const whb = document.getElementById('wither-health-bar');
+        if (whb) whb.style.width = `${(witherHealth / 300) * 100}%`;
+
+        feedback.textContent = `✅ Правильно. Вы нанесли Иссушителю 50 урона. Осталось ${witherHealth} HP.`;
+        feedback.className = 'mt-5 text-center font-bold text-lg min-h-[2rem] text-emerald-400';
+
+        if (sortCorrectCount === sortTotal) {
+          feedback.textContent = '🎉 Все карточки разложены. Иссушитель теряет силы. Нажмите «Далее».';
+          feedback.className = 'mt-5 text-center font-extrabold text-lg min-h-[2rem] text-yellow-300 animate-bounce';
+          setTimeout(() => changeSlide(1), 1800);
+        }
+      } else {
+        selectedSortCard.classList.add('wrong-flash');
+        setTimeout(() => selectedSortCard.classList.remove('wrong-flash'), 600);
+        feedback.textContent = '❌ Неправильно. Подумайте: это добрый поступок, равнодушие или плохой?';
+        feedback.className = 'mt-5 text-center font-bold text-lg min-h-[2rem] text-rose-400';
+      }
+
+      selectedSortCard.classList.remove('ring-4', 'ring-fuchsia-400');
+      selectedSortCard = null;
+    }
+
+    // ======================= СЛАЙД 8: «ЗАПОМНИ И ПОВТОРИ» =======================
+    function initMemoryGame() {
+      const buttonsContainer = document.getElementById('memory-buttons');
+      if (!buttonsContainer) return;
+      buttonsContainer.innerHTML = '';
+      memoryImages.forEach((imgSrc, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'mc-btn memory-btn bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 rounded-xl';
+        btn.innerHTML = `<img src="${imgSrc}" alt="Символ ${idx+1}">`;
+        btn.onclick = () => pressMemorySymbol(idx);
+        buttonsContainer.appendChild(btn);
+      });
+      resetMemoryGame();
+    }
+
+    function resetMemoryGame() {
+      memoryGame.round = 0;
+      memoryGame.sequence = [];
+      memoryGame.inputIndex = 0;
+      memoryGame.accepting = false;
+      memoryGame.showing = false;
+      const roundEl = document.getElementById('memory-round');
+      const displayEl = document.getElementById('memory-display');
+      const statusEl = document.getElementById('memory-status');
+      const artifactEl = document.getElementById('artifact-reward');
+      if (roundEl) roundEl.textContent = '1 / 4';
+      if (displayEl) displayEl.innerHTML = '<span class="text-slate-500 text-sm">Нажмите «Начать раунд»</span>';
+      if (statusEl) {
+        statusEl.textContent = 'Нажмите «Начать раунд», чтобы увидеть последовательность.';
+        statusEl.className = 'text-sm text-orange-300 font-semibold text-center mt-4 min-h-[1.5rem]';
+      }
+      if (artifactEl) artifactEl.classList.add('hidden');
+    }
+
+    function startMemoryRound() {
+      if (memoryGame.showing || memoryGame.accepting) return;
+      if (memoryGame.round >= memoryGame.maxRounds) {
+        const status = document.getElementById('memory-status');
+        status.textContent = '🎉 Все раунды пройдены. Отлично!';
+        status.className = 'text-sm text-yellow-300 font-bold text-center mt-4 min-h-[1.5rem] animate-bounce';
+        setTimeout(() => changeSlide(1), 1500);
+        return;
+      }
+
+      const len = memoryGame.roundLengths[memoryGame.round];
+      memoryGame.sequence = [];
+      for (let i = 0; i < len; i++) {
+        memoryGame.sequence.push(Math.floor(Math.random() * memoryImages.length));
+      }
+      memoryGame.inputIndex = 0;
+      memoryGame.showing = true;
+      memoryGame.accepting = false;
+
+      document.getElementById('memory-round').textContent = `${memoryGame.round + 1} / ${memoryGame.maxRounds}`;
+      const status = document.getElementById('memory-status');
+      status.textContent = 'Смотрите и запоминайте последовательность…';
+      status.className = 'text-sm text-orange-300 font-semibold text-center mt-4 min-h-[1.5rem]';
+
+      const display = document.getElementById('memory-display');
+      display.innerHTML = '';
+      memoryGame.sequence.forEach((idx, i) => {
+        const el = document.createElement('img');
+        el.src = memoryImages[idx];
+        el.className = 'object-contain opacity-0 transition-opacity duration-200';
+        el.style.width = '120px';
+        el.style.height = '120px';
+        if (window.innerWidth >= 768) {
+          el.style.width = '160px';
+          el.style.height = '160px';
+        }
+        display.appendChild(el);
+        setTimeout(() => { el.classList.remove('opacity-0'); }, i * 450);
+      });
+
+      const totalShowTime = memoryGame.sequence.length * 450 + 1200;
+      setTimeout(() => {
+        display.innerHTML = '<span class="text-slate-500 text-sm">Последовательность скрыта. Повторите её!</span>';
+        memoryGame.showing = false;
+        memoryGame.accepting = true;
+        document.getElementById('memory-status').textContent = 'Теперь нажмите картинки в том же порядке.';
+      }, totalShowTime);
+    }
+
+    function pressMemorySymbol(idx) {
+      if (!memoryGame.accepting) return;
+      const expected = memoryGame.sequence[memoryGame.inputIndex];
+      const status = document.getElementById('memory-status');
+      if (idx === expected) {
+        memoryGame.inputIndex++;
+        status.textContent = `✅ Верно. ${memoryGame.inputIndex} из ${memoryGame.sequence.length}.`;
+        status.className = 'text-sm text-emerald-300 font-semibold text-center mt-4 min-h-[1.5rem]';
+        if (memoryGame.inputIndex >= memoryGame.sequence.length) {
+          memoryGame.accepting = false;
+          memoryGame.round++;
+          if (memoryGame.round >= memoryGame.maxRounds) {
+            const artifactEl = document.getElementById('artifact-reward');
+            if (artifactEl) artifactEl.classList.remove('hidden');
+            setTimeout(() => {
+              status.textContent = '🎉 Все раунды пройдены. Отлично!';
+              status.className = 'text-sm text-yellow-300 font-bold text-center mt-4 min-h-[1.5rem] animate-bounce';
+            }, 400);
+          } else {
+            setTimeout(() => {
+              status.textContent = '🎉 Раунд пройден. Нажмите «Начать раунд» для следующего.';
+              status.className = 'text-sm text-yellow-300 font-bold text-center mt-4 min-h-[1.5rem]';
+            }, 400);
+          }
+        }
+      } else {
+        memoryGame.accepting = false;
+        status.textContent = '❌ Ошибка. Последовательность была другой. Нажмите «Начать раунд» и попробуйте снова.';
+        status.className = 'text-sm text-rose-300 font-semibold text-center mt-4 min-h-[1.5rem]';
+        memoryGame.inputIndex = 0;
+      }
+    }
+
+    // ======================= СЛАЙД 13: «НАЙДИ ОШИБКУ В СОВЕТАХ» =======================
+    function initTrapGame() {
+      const grid = document.getElementById('trap-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      trapFoundErrors = 0;
+      witherHealth = 300;
+      const wh = document.getElementById('wither-health-2');
+      if (wh) wh.textContent = '300';
+      const whb = document.getElementById('wither-health-bar-2');
+      if (whb) whb.style.width = '100%';
+
+      const shuffled = [...trapStatements].sort(() => Math.random() - 0.5);
+      shuffled.forEach((stmt) => {
+        const el = document.createElement('div');
+        el.className = 'trap-card cursor-pointer bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 rounded-xl p-4 text-white font-semibold transition';
+        el.textContent = stmt.text;
+        el.dataset.hasError = stmt.hasError;
+        el.dataset.hint = stmt.hint || '';
+        el.onclick = () => checkTrap(el);
+        grid.appendChild(el);
+      });
+      const feedback = document.getElementById('trap-feedback');
+      if (feedback) {
+        feedback.textContent = '';
+        feedback.className = 'mt-5 text-center font-bold text-lg min-h-[2rem]';
+      }
+    }
+
+    function checkTrap(el) {
+      if (el.classList.contains('done')) return;
+      const feedback = document.getElementById('trap-feedback');
+      if (el.dataset.hasError === 'true') {
+        el.classList.add('done', 'bg-emerald-900/60', 'border-emerald-500', 'opacity-70');
+        el.insertAdjacentHTML('beforeend', `<div class="text-xs text-emerald-300 mt-2">Ошибка: ${el.dataset.hint}</div>`);
+        trapFoundErrors++;
+        witherHealth = Math.max(0, witherHealth - 50);
+        const wh = document.getElementById('wither-health-2');
+        if (wh) wh.textContent = witherHealth;
+        const whb = document.getElementById('wither-health-bar-2');
+        if (whb) whb.style.width = `${(witherHealth / 300) * 100}%`;
+        feedback.textContent = `✅ Ошибка найдена. Иссушитель теряет 50 здоровья. Осталось ${witherHealth} HP.`;
+        feedback.className = 'mt-5 text-center font-bold text-lg min-h-[2rem] text-emerald-400';
+        if (trapFoundErrors === trapTotalErrors) {
+          feedback.textContent = '🎉 Все ошибки найдены. Иссушитель побеждён. Нажмите «Далее».';
+          feedback.className = 'mt-5 text-center font-extrabold text-lg min-h-[2rem] text-yellow-300 animate-bounce';
+          setTimeout(() => changeSlide(1), 1800);
+        }
+      } else {
+        el.classList.add('wrong-flash', 'bg-rose-900/60', 'border-rose-500');
+        setTimeout(() => el.classList.remove('wrong-flash', 'bg-rose-900/60', 'border-rose-500'), 600);
+        feedback.textContent = '❌ Это верный совет — в нём нет ошибки. Иссушитель забирает 50 здоровья.';
+        feedback.className = 'mt-5 text-center font-bold text-lg min-h-[2rem] text-rose-400';
+      }
+    }
+
+    // ======================= БОЙ С ДРАКОНОМ =======================
+    function checkDragonAnswer(questionNum, isCorrect, button) {
+      const feedback = document.getElementById(`dragon-feedback-${questionNum}`);
+      if (isCorrect) {
+        const damage = 100;
+        dragonHealth = Math.max(0, dragonHealth - damage);
+        const dh = document.getElementById('dragon-health');
+        if (dh) dh.textContent = dragonHealth;
+        const dh2 = document.getElementById('dragon-health-2');
+        if (dh2) dh2.textContent = dragonHealth;
+        const dh3 = document.getElementById('dragon-health-3');
+        if (dh3) dh3.textContent = dragonHealth;
+        const dhb = document.getElementById('dragon-health-bar');
+        if (dhb) dhb.style.width = `${(dragonHealth / 300) * 100}%`;
+        const dhb2 = document.getElementById('dragon-health-bar-2');
+        if (dhb2) dhb2.style.width = `${(dragonHealth / 300) * 100}%`;
+        const dhb3 = document.getElementById('dragon-health-bar-3');
+        if (dhb3) dhb3.style.width = `${(dragonHealth / 300) * 100}%`;
+
+        button.classList.add('correct-flash', 'bg-emerald-900/60', 'border-emerald-500');
+        feedback.textContent = `✅ Верно. Вы нанесли Дракону ${damage} урона. Осталось ${dragonHealth} HP.`;
+        feedback.className = 'mt-5 text-center font-bold text-lg min-h-[2rem] text-emerald-400';
+        if (dragonHealth <= 0) {
+          feedback.textContent = '🐉 ДРАКОН ПОБЕЖДЁН. Эндермены свободны. Нажмите «Далее», чтобы увидеть финал.';
+          feedback.className = 'mt-5 text-center font-extrabold text-lg min-h-[2rem] text-yellow-300 animate-bounce';
+          setTimeout(() => changeSlide(1), 2000);
+        } else {
+          setTimeout(() => changeSlide(1), 1500);
+        }
+      } else {
+        button.classList.add('wrong-flash', 'bg-rose-900/60', 'border-rose-500');
+        feedback.textContent = '❌ Дракон увернулся. Подумайте внимательно — он любит путать.';
+        feedback.className = 'mt-5 text-center font-bold text-lg min-h-[2rem] text-rose-400';
+      }
+    }
+
+    // ======================= ФИЗМИНУТКА =======================
+    function completeExercise(card, exerciseId) {
+      if (exercisesDone[exerciseId]) return;
+      exercisesDone[exerciseId] = true;
+      card.classList.add('bg-emerald-900/60', 'border-emerald-500');
+      const status = card.querySelector('.exercise-status');
+      if (status) {
+        status.textContent = '✅ Выполнено';
+        status.className = 'mt-3 text-xs font-bold text-emerald-400 exercise-status';
+      }
+      checkAllExercises();
+    }
+
+    function checkAllExercises() {
+      if (exercisesDone.ex1 && exercisesDone.ex2 && exercisesDone.ex3) {
+        const found = document.getElementById('fortress-found');
+        if (found) found.classList.remove('hidden');
+        const hint = document.getElementById('exercise-hint');
+        if (hint) hint.classList.add('hidden');
+        setTimeout(() => changeSlide(1), 2000);
+      }
+    }
+
+    // ======================= ЗАПУСК =======================
+    window.onload = () => {
+      updateSlidesUI();
+    };
+  </script>
+</body>
+</html>
